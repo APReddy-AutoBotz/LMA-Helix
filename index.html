@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMA Helix | Institutional Terminal</title>
+    <script>
+      // Strict environment polyfills for fintech-grade stability
+      window.global = window;
+      window.process = { 
+        env: { API_KEY: '' },
+        cwd: () => '/',
+        browser: true,
+        version: 'v20.0.0',
+        nextTick: (fn) => setTimeout(fn, 0),
+        platform: 'browser',
+        stdout: { write: () => {} },
+        stderr: { write: () => {} }
+      };
+      if (!window.Buffer) window.Buffer = { isBuffer: () => false, from: () => ({}), alloc: () => ({}), Buffer: { isBuffer: () => false } };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400;500;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+      if (typeof pdfjsLib !== 'undefined') {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+    </script>
+
+    <style>
+        :root {
+            --navy-deep: #03070f;
+            --navy-panel: #0a111f;
+            --neon-green: #39ff14;
+            --neon-glow: rgba(57, 255, 20, 0.3);
+            --danger-red: #ff4d4d;
+        }
+        html, body, #root {
+            min-height: 100%;
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background-color: var(--navy-deep);
+            color: #ffffff;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            overflow-y: auto;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(57, 255, 20, 0.05) 0%, transparent 70%),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+            background-attachment: fixed;
+        }
+        .glass-panel {
+            background: rgba(10, 17, 31, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.02); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(57, 255, 20, 0.2); border-radius: 10px; }
+        
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        .scan-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(to bottom, transparent, var(--neon-glow), transparent);
+            opacity: 0.1;
+            pointer-events: none;
+            z-index: 1000;
+            animation: scanline 8s linear infinite;
+        }
+    </style>
+    
+    <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@19.0.0",
+    "react-dom": "https://esm.sh/react-dom@19.0.0",
+    "react-dom/client": "https://esm.sh/react-dom@19.0.0/client",
+    "lucide-react": "https://esm.sh/lucide-react@0.462.0?external=react",
+    "recharts": "https://esm.sh/recharts@2.12.7?external=react,react-dom",
+    "jspdf": "https://esm.sh/jspdf@2.5.1",
+    "html2canvas": "https://esm.sh/html2canvas@1.4.1",
+    "dexie": "https://esm.sh/dexie@3.2.4",
+    "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2.39.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "@google/genai": "https://esm.sh/@google/genai@^1.35.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div class="scan-line"></div>
+    <div id="root"></div>
+    
+    <!-- Fallback Recovery Script -->
+    <script>
+      window.__HELIX_BOOT_START__ = Date.now();
+      setTimeout(() => {
+        const root = document.getElementById('root');
+        if (root && root.innerHTML.trim() === "") {
+          console.warn("LMA Helix: Fallback recovery triggered. System hanging detected.");
+          root.innerHTML = `
+            <div style="height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#03070f; color:#ff4d4d; font-family:monospace; text-align:center; padding: 20px;">
+              <div style="border:1px solid #ff4d4d; padding:40px; border-radius:20px; background:rgba(255,77,77,0.05); max-width: 500px; box-shadow: 0 0 50px rgba(255,77,77,0.1);">
+                <div style="font-weight:900; font-size: 24px; margin-bottom:15px; letter-spacing: 2px;">HELIX_BOOT_001</div>
+                <div style="color:#666; margin-bottom:30px; text-transform:uppercase; font-size:11px; letter-spacing: 1px; line-height: 1.6;">
+                  Dependency resolution threshold exceeded.<br/>
+                  The module loader failed to hydrate the application node.
+                </div>
+                <div style="display:flex; gap: 15px; justify-content: center;">
+                  <button onclick="location.reload()" style="background:#ff4d4d; color:white; border:none; padding:12px 24px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:11px; text-transform:uppercase; letter-spacing: 1px;">Hard Reload</button>
+                </div>
+              </div>
+            </div>`;
+        }
+      }, 15000);
+    </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
